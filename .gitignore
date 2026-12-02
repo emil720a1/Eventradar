@@ -1,9 +1,12 @@
 .idea/
 outputs/
 work/
+.cache/
 node_modules/
 frontend/node_modules/
 frontend/dist/
+frontend/*.tsbuildinfo
+frontend/.env.local
 backend/eventradar.db
 backend/eventradar.db-shm
 backend/eventradar.db-wal
