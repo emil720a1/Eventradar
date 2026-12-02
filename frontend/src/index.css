@@ -181,6 +181,39 @@ select:focus-visible {
   align-items: center;
   gap: 20px;
 }
+.account-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  color: var(--ink);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+.account-chip > span:first-child {
+  display: grid;
+  width: 31px;
+  height: 31px;
+  place-items: center;
+  border-radius: 50%;
+  color: #6254ad;
+  background: #efedff;
+  font-size: 11px;
+  font-weight: 700;
+}
+.account-chip__name {
+  display: grid;
+  gap: 2px;
+  font-size: 10px;
+  font-weight: 700;
+}
+.account-chip__name small {
+  color: #898797;
+  font-size: 8px;
+  font-weight: 500;
+}
 .header-status {
   display: inline-flex;
   align-items: center;
@@ -970,6 +1003,38 @@ select:focus-visible {
   font-weight: 700;
   cursor: pointer;
 }
+.inline-alert,
+.auth-notice {
+  margin: 14px 0;
+  padding: 11px 13px;
+  border-radius: 9px;
+  color: #8d4a38;
+  background: #fff3ed;
+  font-size: 10px;
+  line-height: 1.55;
+}
+.auth-switch {
+  margin: 18px 0 0;
+  color: #898797;
+  font-size: 10px;
+  text-align: center;
+}
+.auth-switch .text-button {
+  margin: 0 0 0 4px;
+  font-size: inherit;
+}
+.catalog-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 26px;
+  color: #898797;
+  font-size: 10px;
+}
+.catalog-pagination .button {
+  min-height: 40px;
+}
 .text-button:hover {
   color: #4b3b9d;
 }
@@ -1199,6 +1264,52 @@ select:focus-visible {
   background: #fff0f0;
   font-size: 10px;
   line-height: 1.5;
+}
+.registration-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin: 20px 0;
+  padding: 14px 16px;
+  border: 1px solid #eeecf2;
+  border-radius: 12px;
+  background: #fbfaff;
+}
+.registration-card h3 {
+  margin: 5px 0 3px;
+  color: var(--ink);
+  font-family: Manrope, sans-serif;
+  font-size: 13px;
+}
+.registration-card p {
+  margin: 0;
+  color: #898797;
+  font-size: 9px;
+}
+.registration-actions {
+  display: flex;
+  gap: 7px;
+}
+.registration-choice {
+  min-height: 35px;
+  padding: 0 12px;
+  border: 1px solid #e6e3ed;
+  border-radius: 9px;
+  color: #696579;
+  background: #fff;
+  font-size: 9px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.registration-choice.is-active {
+  border-color: #c9c1f2;
+  color: #5e50ab;
+  background: #efedff;
+}
+.registration-choice:disabled {
+  opacity: 0.55;
+  cursor: wait;
 }
 .dialog-card--details {
   width: min(100%, 860px);
@@ -1574,6 +1685,12 @@ select:focus-visible {
   .site-header__actions .button svg {
     display: none;
   }
+  .site-header__actions {
+    gap: 10px;
+  }
+  .account-chip__name {
+    display: none;
+  }
   .main-nav {
     position: absolute;
     top: 67px;
@@ -1785,6 +1902,16 @@ select:focus-visible {
     grid-column: 1;
     grid-row: auto;
     width: 100%;
+  }
+  .registration-card {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .registration-actions {
+    width: 100%;
+  }
+  .registration-choice {
+    flex: 1;
   }
 }
 @media (max-width: 470px) {

@@ -2,6 +2,7 @@ import type { EventItem } from "../../../shared/types/event";
 import { formatDate } from "../../../shared/lib/date";
 import { Icon } from "../../../shared/components/Icon";
 import { CompanionPanel } from "../../companions/components/CompanionPanel";
+import { RegistrationControl } from "../../community/components/RegistrationControl";
 
 const tones = ["lilac", "peach", "mint", "blue"] as const;
 
@@ -9,10 +10,12 @@ export function EventDetailsDialog({
   event,
   index,
   onClose,
+  onAuthRequired,
 }: {
   event: EventItem;
   index: number;
   onClose: () => void;
+  onAuthRequired: () => void;
 }) {
   return (
     <div
@@ -84,6 +87,10 @@ export function EventDetailsDialog({
                 </span>
               </div>
             </div>
+            <RegistrationControl
+              eventId={event.id}
+              onAuthRequired={onAuthRequired}
+            />
             <CompanionPanel eventId={event.id} />
           </div>
         </div>

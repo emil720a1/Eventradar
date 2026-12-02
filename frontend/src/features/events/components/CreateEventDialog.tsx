@@ -82,7 +82,7 @@ export function CreateEventDialog({
             </span>
             <input
               required
-              maxLength={100}
+              maxLength={160}
               value={draft.title}
               onChange={(event) =>
                 setDraft({ ...draft, title: event.target.value })
@@ -94,7 +94,7 @@ export function CreateEventDialog({
             <span>Короткий опис</span>
             <textarea
               rows={3}
-              maxLength={500}
+              maxLength={5000}
               value={draft.description}
               onChange={(event) =>
                 setDraft({ ...draft, description: event.target.value })
@@ -109,6 +109,7 @@ export function CreateEventDialog({
               </span>
               <input
                 required
+                maxLength={80}
                 list="event-categories"
                 value={draft.category}
                 onChange={(event) =>
@@ -145,7 +146,7 @@ export function CreateEventDialog({
             </span>
             <input
               required
-              maxLength={120}
+              maxLength={160}
               value={draft.location}
               onChange={(event) =>
                 setDraft({ ...draft, location: event.target.value })
@@ -159,7 +160,7 @@ export function CreateEventDialog({
             </span>
             <input
               required
-              maxLength={100}
+              maxLength={160}
               value={draft.organizer}
               onChange={(event) =>
                 setDraft({ ...draft, organizer: event.target.value })

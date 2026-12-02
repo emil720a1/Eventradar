@@ -19,6 +19,29 @@ export interface CompanionRequest {
   createdAt: string;
 }
 
+export interface EventPage {
+  items: EventItem[];
+  page: number;
+  pageSize: number;
+  total: number;
+  totalPages: number;
+}
+
+export interface Account {
+  id: number;
+  name: string;
+  email: string;
+  role: "student" | "organizer" | "admin";
+  createdAt: string;
+}
+
+export interface AuthResponse {
+  accessToken: string;
+  tokenType: "Bearer";
+  expiresIn: number;
+  user: Account;
+}
+
 export type NewEvent = Omit<EventItem, "id" | "createdAt">;
 export type NewCompanion = Pick<
   CompanionRequest,

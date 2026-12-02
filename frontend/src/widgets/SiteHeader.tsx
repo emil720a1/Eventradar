@@ -1,11 +1,15 @@
 import { useState } from "react";
 import { Icon } from "../shared/components/Icon";
+import type { Account } from "../shared/types/event";
 
 interface SiteHeaderProps {
   savedCount: number;
   savedOnly: boolean;
   onSavedClick: () => void;
   onCreateClick: () => void;
+  account: Account | null;
+  onAuthClick: () => void;
+  onSignOut: () => void;
 }
 
 export function SiteHeader({
@@ -13,6 +17,9 @@ export function SiteHeader({
   savedOnly,
   onSavedClick,
   onCreateClick,
+  account,
+  onAuthClick,
+  onSignOut,
 }: SiteHeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   return (
@@ -75,6 +82,34 @@ export function SiteHeader({
         <span className="header-status">
           <span /> Київ · студентська спільнота
         </span>
+        {account ? (
+          <button
+            className="account-chip"
+            type="button"
+            onClick={onSignOut}
+            title="Вийти з акаунта"
+          >
+            <span>{account.name.charAt(0).toLocaleUpperCase("uk-UA")}</span>
+            <span className="account-chip__name">
+              {account.name}
+              <small>
+                {account.role === "admin"
+                  ? "адміністратор"
+                  : account.role === "organizer"
+                    ? "організатор"
+                    : "студент"}
+              </small>
+            </span>
+          </button>
+        ) : (
+          <button
+            className="button button--light button--small"
+            type="button"
+            onClick={onAuthClick}
+          >
+            Увійти
+          </button>
+        )}
         <button
           className="button button--dark button--small"
           type="button"

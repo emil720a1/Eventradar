@@ -11,12 +11,16 @@ interface EventCatalogProps {
   savedIds: number[];
   loading: boolean;
   error: string;
+  savedError: string;
+  totalCount: number;
+  hasMore: boolean;
   onCategoryChange: (category: string) => void;
   onQueryChange: (query: string) => void;
   onSavedToggle: (id: number) => void;
   onSavedFilterClear: () => void;
   onRetry: () => void;
   onOpenEvent: (event: EventItem) => void;
+  onLoadMore: () => void;
 }
 
 export function EventCatalog({
@@ -28,12 +32,16 @@ export function EventCatalog({
   savedIds,
   loading,
   error,
+  savedError,
+  totalCount,
+  hasMore,
   onCategoryChange,
   onQueryChange,
   onSavedToggle,
   onSavedFilterClear,
   onRetry,
   onOpenEvent,
+  onLoadMore,
 }: EventCatalogProps) {
   const count = events.length;
 
@@ -52,7 +60,9 @@ export function EventCatalog({
           <p>Обери, що тобі до душі, — решта знайдеться сама.</p>
         </div>
         <div className="section-total">
-          <strong>{count.toString().padStart(2, "0")}</strong>
+          <strong>
+            {(savedOnly ? count : totalCount).toString().padStart(2, "0")}
+          </strong>
           <span>{savedOnly ? "у збереженому" : "подій у добірці"}</span>
         </div>
       </div>
@@ -88,6 +98,12 @@ export function EventCatalog({
           <kbd>⌘ K</kbd>
         </label>
       </div>
+
+      {savedError && (
+        <p className="inline-alert" role="alert">
+          {savedError}
+        </p>
+      )}
 
       {error && (
         <div className="state-panel state-panel--error" role="alert">
@@ -149,6 +165,20 @@ export function EventCatalog({
               Показати всі події <Icon name="arrow" size={15} />
             </button>
           </div>
+        </div>
+      )}
+      {!loading && !error && hasMore && (
+        <div className="catalog-pagination">
+          <span>
+            {events.length} із {totalCount}
+          </span>
+          <button
+            className="button button--light"
+            type="button"
+            onClick={onLoadMore}
+          >
+            Показати ще <Icon name="chevron" size={16} />
+          </button>
         </div>
       )}
     </section>
