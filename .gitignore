@@ -7,4 +7,5 @@ frontend/dist/
 backend/eventradar.db
 backend/eventradar.db-shm
 backend/eventradar.db-wal
+backend/api
 .DS_Store
