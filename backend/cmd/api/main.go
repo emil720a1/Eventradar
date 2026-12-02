@@ -32,16 +32,22 @@ func main() {
 	}
 	mux := http.NewServeMux()
 	registerRoutes(mux, db)
-	server := &http.Server{Addr: addr, Handler: cors(mux), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 10 * time.Second, WriteTimeout: 15 * time.Second, IdleTimeout: 60 * time.Second}
+	origins := env("CORS_ALLOWED_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173")
+	server := &http.Server{Addr: addr, Handler: cors(mux, origins), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 10 * time.Second, WriteTimeout: 15 * time.Second, IdleTimeout: 60 * time.Second}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
+	serveErr := make(chan error, 1)
 	go func() {
 		log.Printf("EventRadar API listening on %s", addr)
 		if err := server.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
-			log.Fatalf("serve: %v", err)
+			serveErr <- err
 		}
 	}()
-	<-ctx.Done()
+	select {
+	case <-ctx.Done():
+	case err := <-serveErr:
+		log.Printf("serve: %v", err)
+	}
 	shutdownCtx, shutdownCancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer shutdownCancel()
 	if err := server.Shutdown(shutdownCtx); err != nil {
@@ -61,19 +67,24 @@ func registerRoutes(mux *http.ServeMux, db *sql.DB) {
 		_ = json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
 	})
 	mux.HandleFunc("GET /api/events", events.List)
+	mux.HandleFunc("GET /api/events/{id}", events.Get)
 	mux.HandleFunc("POST /api/events", events.Create)
 	mux.HandleFunc("GET /api/events/{id}/companions", companions.List)
 	mux.HandleFunc("POST /api/events/{id}/companions", companions.Create)
 }
 
-func cors(next http.Handler) http.Handler {
-	allowed := map[string]bool{"http://localhost:5173": true, "http://127.0.0.1:5173": true}
+func cors(next http.Handler, configuredOrigins string) http.Handler {
+	allowed := make(map[string]bool)
+	for _, origin := range strings.Split(configuredOrigins, ",") {
+		if origin = strings.TrimSpace(origin); origin != "" {
+			allowed[origin] = true
+		}
+	}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		origin := r.Header.Get("Origin")
 		if allowed[origin] {
 			w.Header().Set("Access-Control-Allow-Origin", origin)
 			w.Header().Add("Vary", "Origin")
-			w.Header().Set("Access-Control-Allow-Credentials", "true")
 		}
 		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
 		w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization")
@@ -90,6 +101,7 @@ func writeError(w http.ResponseWriter, status int, message string) {
 	w.WriteHeader(status)
 	_ = json.NewEncoder(w).Encode(map[string]string{"error": message})
 }
+
 func env(key, fallback string) string {
 	if v := strings.TrimSpace(os.Getenv(key)); v != "" {
 		return v
