@@ -9,6 +9,8 @@ import (
 	"unicode/utf8"
 
 	"eventradar/backend/internal/models"
+	"eventradar/backend/internal/platform/audit"
+	"eventradar/backend/internal/platform/auth"
 )
 
 type CompanionHandler struct{ DB *sql.DB }
@@ -96,5 +98,10 @@ func (h CompanionHandler) Create(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusInternalServerError, "could not read created request")
 		return
 	}
+	actorID := int64(0)
+	if claims, ok := auth.ClaimsFrom(r.Context()); ok {
+		actorID = claims.UserID
+	}
+	_ = audit.Record(r.Context(), h.DB, actorID, "companion.created", "companion_request", item.ID, map[string]any{"eventId": item.EventID})
 	writeJSON(w, http.StatusCreated, item)
 }

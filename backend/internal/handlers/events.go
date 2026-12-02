@@ -9,6 +9,8 @@ import (
 	"unicode/utf8"
 
 	"eventradar/backend/internal/models"
+	"eventradar/backend/internal/platform/audit"
+	"eventradar/backend/internal/platform/auth"
 )
 
 type EventHandler struct{ DB *sql.DB }
@@ -112,5 +114,10 @@ func (h EventHandler) Create(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusInternalServerError, "could not read created event")
 		return
 	}
+	actorID := int64(0)
+	if claims, ok := auth.ClaimsFrom(r.Context()); ok {
+		actorID = claims.UserID
+	}
+	_ = audit.Record(r.Context(), h.DB, actorID, "event.created", "event", e.ID, map[string]any{"title": e.Title, "category": e.Category})
 	writeJSON(w, http.StatusCreated, e)
 }
