@@ -50,6 +50,51 @@ CREATE TABLE IF NOT EXISTS companion_requests (
  created_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_companions_event_id ON companion_requests(event_id);
+CREATE TABLE IF NOT EXISTS users (
+ id INTEGER PRIMARY KEY AUTOINCREMENT,
+ name TEXT NOT NULL,
+ email TEXT NOT NULL UNIQUE COLLATE NOCASE,
+ password_hash TEXT NOT NULL,
+ role TEXT NOT NULL DEFAULT 'student' CHECK(role IN ('student','organizer','admin')),
+ created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS event_favorites (
+ user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ event_id INTEGER NOT NULL REFERENCES events(id) ON DELETE CASCADE,
+ created_at TEXT NOT NULL,
+ PRIMARY KEY(user_id,event_id)
+);
+CREATE INDEX IF NOT EXISTS idx_favorites_user ON event_favorites(user_id,created_at DESC);
+CREATE TABLE IF NOT EXISTS event_registrations (
+ user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ event_id INTEGER NOT NULL REFERENCES events(id) ON DELETE CASCADE,
+ status TEXT NOT NULL CHECK(status IN ('going','interested')),
+ created_at TEXT NOT NULL,
+ updated_at TEXT NOT NULL,
+ PRIMARY KEY(user_id,event_id)
+);
+CREATE INDEX IF NOT EXISTS idx_registrations_event ON event_registrations(event_id,status);
+CREATE TABLE IF NOT EXISTS notifications (
+ id INTEGER PRIMARY KEY AUTOINCREMENT,
+ user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ kind TEXT NOT NULL,
+ title TEXT NOT NULL,
+ body TEXT NOT NULL DEFAULT '',
+ link TEXT NOT NULL DEFAULT '',
+ read_at TEXT,
+ created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_notifications_inbox ON notifications(user_id,read_at,created_at DESC);
+CREATE TABLE IF NOT EXISTS audit_log (
+ id INTEGER PRIMARY KEY AUTOINCREMENT,
+ actor_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+ action TEXT NOT NULL,
+ entity_type TEXT NOT NULL,
+ entity_id TEXT NOT NULL,
+ metadata_json TEXT NOT NULL DEFAULT '{}',
+ created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_audit_entity ON audit_log(entity_type,entity_id,created_at DESC);
 `)
 	if err != nil {
 		return err
